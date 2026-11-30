@@ -1,0 +1,1 @@
+g++ -std=c++17 main.cpp pieces.cpp game.cpp gameboard.cpp intro.cpp utils.cpp Cursor.cpp -o tetris && tetris.exe

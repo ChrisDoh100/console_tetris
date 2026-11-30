@@ -1,0 +1,1 @@
+void setWinCursor(short x,short y);

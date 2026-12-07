@@ -8,7 +8,7 @@
 void rungame(){
     
     Gameboard gameboard;
-    std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> board = gameboard.generateBoard();
+    auto board = gameboard.generateBoard();
     piecesGenerator generator;
     bool exittrigger=false;
     long long score{0};
@@ -21,7 +21,7 @@ void rungame(){
         if(gamefinished){
             break;
         };
-        board = gameboard.addMove(board, currentpiecepos.first);
+        board = gameboard.addMove(board, currentpiecepos);
         gameboard.printBoard(board,score);
         bool newpieceneeded=false;
         
@@ -35,7 +35,7 @@ void rungame(){
             bool goodmove = gameboard.checkMove(board,potentialMove.first, currentpiecepos.first);
             if(goodmove){
                 board = gameboard.removeMove(board,currentpiecepos.first);
-                board = gameboard.addMove(board, potentialMove.first);
+                board = gameboard.addMove(board, potentialMove);
                 currentpiecepos=potentialMove;
             }else{
                 if(!goodmove && usermove==0){
@@ -49,7 +49,7 @@ void rungame(){
         //remove array blocks from board
         int additionalscore = gameboard.calculateScore(completedrows);
         score+=additionalscore;
-        board = gameboard.removeRows(completedrows,board);
+        board = gameboard.removeRows(board,completedrows);
         gameboard.printBoard(board,score);
         board = gameboard.compressingEmptyRows(completedrows,board,score);
 

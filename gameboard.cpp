@@ -7,52 +7,61 @@
 #include "Cursor.h"
 #include <Windows.h>
 
-std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> Gameboard::generateBoard(){
-    static std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> gameboard ={};
+Gameboard::gameBoard_t Gameboard::generateBoard(){
+    static Gameboard::gameBoard_t gameboard ={};
     return gameboard;
 }
 
-std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> Gameboard::addMove(std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight>& board,std::array<Point,4> piece){
-    for(auto& position:piece){
-        board[position.x][position.y]++;
+Gameboard::gameBoard_t Gameboard::addMove(Gameboard::gameBoard_t& board,std::pair<std::array<Point,4>,char> piece){
+    for(auto& position:piece.first){
+        board[position.x][position.y].first++;
+        board[position.x][position.y].second=piece.second;
+
     }
     return board;
 }
 
-std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> Gameboard::removeMove(std::array<std::array<int, Gameboard::boardWidth>, Gameboard::boardHeight> &board, std::array<Point, 4> piece){
+Gameboard::gameBoard_t Gameboard::removeMove(Gameboard::gameBoard_t &board, std::array<Point, 4> piece){
     for(auto& c:piece){
-        board[c.x][c.y]--;
+        board[c.x][c.y].first--;
     }
     return board;
 }
-bool Gameboard::checkBoard(std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight>& board){
+bool Gameboard::checkBoard(Gameboard::gameBoard_t& board){
     for(int i=1;i<board.size();i++){
         for(int j=0;j<board[0].size()-1;j++){
-            if(board[i][j]>1){
+            if(board[i][j].first>1){
                 return false;
             }
         }
     }
     return true;
 }
-void Gameboard::printBoard(std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight>& board,long long score){
+void Gameboard::printBoard(Gameboard::gameBoard_t& board,long long score){
     setWinCursor((short)0,(short)0);
     for(int i=0;i<board.size();i++){
+        std::string row="";
         for(int j=0;j<board[0].size();j++){
             if((j==0 || j==11) && i<21){
-                std::cout<<"\xE2\x96\x88";
+                row+="\xE2\x96\x88";
             }
             else if(i==21){
-                std::cout<<"\xE2\x96\x80";
-            }else if(board[i][j]==0){
-                std::cout<<" ";
-            }else if(board[i][j]==1){
-                std::cout<<"#";
+                row+="\xE2\x96\x80";
+            }else if(board[i][j].first==0){
+                row+=" ";
+            }else if(board[i][j].first==1){
+                if(board[i][j].second=='O'){
+                    row+="\033[31m#\033[0m";
+                }else{
+                    row+="#";
+                }
             }
         }
+        std::cout<<row;
         std::cout<<"\n";
     }
     std::cout<<"\nCurrent Score: "<<score<<"\n";
+    std::cout<<"Y\033[31m#\033[0m\n";
     std::cout<<"\n\n";
 }
 //move
@@ -92,12 +101,11 @@ int Gameboard::playerMove(){
     return 5;
 };
 
-bool Gameboard::checkMove(std::array<std::array<int, Gameboard::boardWidth>, Gameboard::boardHeight> &board, std::array<Point, 4> move,std::array<Point,4>oldpos){
+bool Gameboard::checkMove(Gameboard::gameBoard_t &board, std::array<Point, 4> move,std::array<Point,4>oldpos){
     for(auto& c:move){
-        std::cout<<c.x<<" "<<c.y<<" "<<Gameboard::boardWidth<<"\n";
         if((c.x>=21 || c.y>=(Gameboard::boardWidth-1) || c.x<0 || c.y<=0)){
             return false;
-        }else if(board[c.x][c.y]==1){
+        }else if(board[c.x][c.y].first==1){
             bool checker=false;
             for(auto& k:oldpos){
                 if(k.x==c.x && k.y==c.y)checker=true;
@@ -108,43 +116,43 @@ bool Gameboard::checkMove(std::array<std::array<int, Gameboard::boardWidth>, Gam
     return true;
 }
 
-bool Gameboard::checkGameEnd(std::array<std::array<int, Gameboard::boardWidth>, Gameboard::boardHeight> &board, std::array<Point, 4> position){
+bool Gameboard::checkGameEnd(Gameboard::gameBoard_t &board, std::array<Point, 4> position){
 
     for(auto& c:position){
-        if(board[c.x][c.y]==1)return true;
+        if(board[c.x][c.y].first==1)return true;
     }
     return false;
 }
 
-std::vector<int> Gameboard::checkCompleteRows(std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> &board){
+std::vector<int> Gameboard::checkCompleteRows(Gameboard::gameBoard_t &board){
     std::vector<int> fullrows;
     for(int i=0;i<board.size();i++){
         bool complete=true;
         for(int j=1;j<board[0].size()-1;j++){
-            if(board[i][j]!=1)complete=false;
+            if(board[i][j].first!=1)complete=false;
         }
         if(complete)fullrows.push_back(i);
     }
     return fullrows;
 };
 
-std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> Gameboard::removeRows(std::vector<int> indices,std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> &board){
+Gameboard::gameBoard_t Gameboard::removeRows(Gameboard::gameBoard_t &board,std::vector<int> indices){
     for(auto& c:indices){
         for(int i=0;i<board[c].size();i++){
-            board[c][i]=0;
+            board[c][i].first=0;
         }
     }
     return board;
 }
 
-std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> Gameboard::compressingEmptyRows(std::vector<int> indices,std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> & board,long long score){
+Gameboard::gameBoard_t Gameboard::compressingEmptyRows(std::vector<int> indices,Gameboard::gameBoard_t &board,long long score){
         for(int i=0;i<indices.size();i++){
             int position = indices[i];
             while(position>=1){
                 for(int j=0;j<board[0].size();j++){
-                    if(board[position-1][j]==1){
-                        board[position][j]=1;
-                        board[position-1][j]=0;
+                    if(board[position-1][j].first==1){
+                        board[position][j].first=1;
+                        board[position-1][j].first=0;
                     }
                 }
                 position--;

@@ -7,9 +7,8 @@
 
 void rungame(){
     
-    
     Gameboard gameboard;
-    std::array<std::array<int,10>,20> board = gameboard.generateBoard();
+    std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> board = gameboard.generateBoard();
     piecesGenerator generator;
     bool exittrigger=false;
     long long score{0};
@@ -17,6 +16,7 @@ void rungame(){
 
     while(!exittrigger){
         std::pair<std::array<Point,4>,char> currentpiecepos = generator.getRandomTetris();
+        gameboard.printBoard(board,0);
         bool gamefinished = gameboard.checkGameEnd(board, currentpiecepos.first);
         if(gamefinished){
             break;
@@ -30,8 +30,8 @@ void rungame(){
             if(usermove==2){
                 exittrigger=true;
                 break;
-            }else if(usermove==4)continue;
-            std::pair<std::array<Point,4>,char> potentialMove = usermove==3?getMove(currentpiecepos,usermove,true):getMove(currentpiecepos,usermove);
+            }else if(usermove==5)continue;
+            std::pair<std::array<Point,4>,char> potentialMove = getMove(currentpiecepos,usermove);
             bool goodmove = gameboard.checkMove(board,potentialMove.first, currentpiecepos.first);
             if(goodmove){
                 board = gameboard.removeMove(board,currentpiecepos.first);

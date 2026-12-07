@@ -7,31 +7,27 @@
 #include "Cursor.h"
 #include <Windows.h>
 
-
-
-
-std::array<std::array<int,10>,20> Gameboard::generateBoard(){
-    std::array<std::array<int,10>,20> gameboard ={};
+std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> Gameboard::generateBoard(){
+    static std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> gameboard ={};
     return gameboard;
 }
 
-std::array<std::array<int,10>,20> Gameboard::addMove(std::array<std::array<int,10>,20>& board,std::array<Point,4> piece){
-    constexpr int width{9};
+std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> Gameboard::addMove(std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight>& board,std::array<Point,4> piece){
     for(auto& position:piece){
         board[position.x][position.y]++;
     }
     return board;
 }
 
-std::array<std::array<int,10>,20> Gameboard::removeMove(std::array<std::array<int, 10>, 20> &board, std::array<Point, 4> piece){
+std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> Gameboard::removeMove(std::array<std::array<int, Gameboard::boardWidth>, Gameboard::boardHeight> &board, std::array<Point, 4> piece){
     for(auto& c:piece){
         board[c.x][c.y]--;
     }
     return board;
 }
-bool Gameboard::checkBoard(std::array<std::array<int,10>,20>& board){
-    for(int i=0;i<board.size();i++){
-        for(int j=0;j<board[0].size();j++){
+bool Gameboard::checkBoard(std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight>& board){
+    for(int i=1;i<board.size();i++){
+        for(int j=0;j<board[0].size()-1;j++){
             if(board[i][j]>1){
                 return false;
             }
@@ -39,14 +35,19 @@ bool Gameboard::checkBoard(std::array<std::array<int,10>,20>& board){
     }
     return true;
 }
-void Gameboard::printBoard(std::array<std::array<int,10>,20>& board,long long score){
+void Gameboard::printBoard(std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight>& board,long long score){
     setWinCursor((short)0,(short)0);
     for(int i=0;i<board.size();i++){
         for(int j=0;j<board[0].size();j++){
-            if(board[i][j]==0){
-                std::cout<<".";
+            if((j==0 || j==11) && i<21){
+                std::cout<<"\xE2\x96\x88";
+            }
+            else if(i==21){
+                std::cout<<"\xE2\x96\x80";
+            }else if(board[i][j]==0){
+                std::cout<<" ";
             }else if(board[i][j]==1){
-                std::cout<<(char)254;
+                std::cout<<"#";
             }
         }
         std::cout<<"\n";
@@ -54,6 +55,7 @@ void Gameboard::printBoard(std::array<std::array<int,10>,20>& board,long long sc
     std::cout<<"\nCurrent Score: "<<score<<"\n";
     std::cout<<"\n\n";
 }
+//move
 int Gameboard::playerMove(){
     //need to add an escape sequence/character.
     int key = _getch();
@@ -68,25 +70,32 @@ int Gameboard::playerMove(){
             case 77:
                 std::cout<<"Right"<<std::endl;
                 return 1;
-            case 72:    
-                std::cout<<"Rotate"<<std::endl;
-                return 3;
             default:
-                std::cout<<"Four"<<std::endl;
-                return 4;
+                std::cout<<"Five"<<std::endl;
+                return 5;
         }
-    }else if(key==27){
-        std::cout<<"Escape"<<std::endl;
-        return 2;
+    }else{
+        switch(key){
+            case 27:
+            std::cout<<"Escape"<<std::endl;
+            return 2;
+            case 47:
+            std::cout<<"RotateRight"<<std::endl;
+            return 3;
+            case 46:
+            std::cout<<"RotateLeft"<<std::endl;
+            return 4;
+            default:
+                return 5;
+        }
     };
-    
-    std::cout<<"Four"<<std::endl;
-    return 4;
+    return 5;
 };
 
-bool Gameboard::checkMove(std::array<std::array<int, 10>, 20> &board, std::array<Point, 4> move,std::array<Point,4>oldpos){
+bool Gameboard::checkMove(std::array<std::array<int, Gameboard::boardWidth>, Gameboard::boardHeight> &board, std::array<Point, 4> move,std::array<Point,4>oldpos){
     for(auto& c:move){
-        if((c.x>=20 || c.y>=10 || c.y<0 || c.x<0)){
+        std::cout<<c.x<<" "<<c.y<<" "<<Gameboard::boardWidth<<"\n";
+        if((c.x>=21 || c.y>=(Gameboard::boardWidth-1) || c.x<0 || c.y<=0)){
             return false;
         }else if(board[c.x][c.y]==1){
             bool checker=false;
@@ -99,7 +108,7 @@ bool Gameboard::checkMove(std::array<std::array<int, 10>, 20> &board, std::array
     return true;
 }
 
-bool Gameboard::checkGameEnd(std::array<std::array<int, 10>, 20> &board, std::array<Point, 4> position){
+bool Gameboard::checkGameEnd(std::array<std::array<int, Gameboard::boardWidth>, Gameboard::boardHeight> &board, std::array<Point, 4> position){
 
     for(auto& c:position){
         if(board[c.x][c.y]==1)return true;
@@ -107,11 +116,11 @@ bool Gameboard::checkGameEnd(std::array<std::array<int, 10>, 20> &board, std::ar
     return false;
 }
 
-std::vector<int> Gameboard::checkCompleteRows(std::array<std::array<int,10>,20> &board){
+std::vector<int> Gameboard::checkCompleteRows(std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> &board){
     std::vector<int> fullrows;
     for(int i=0;i<board.size();i++){
         bool complete=true;
-        for(int j=0;j<board[0].size();j++){
+        for(int j=1;j<board[0].size()-1;j++){
             if(board[i][j]!=1)complete=false;
         }
         if(complete)fullrows.push_back(i);
@@ -119,7 +128,7 @@ std::vector<int> Gameboard::checkCompleteRows(std::array<std::array<int,10>,20> 
     return fullrows;
 };
 
-std::array<std::array<int,10>,20> Gameboard::removeRows(std::vector<int> indices,std::array<std::array<int,10>,20> &board){
+std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> Gameboard::removeRows(std::vector<int> indices,std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> &board){
     for(auto& c:indices){
         for(int i=0;i<board[c].size();i++){
             board[c][i]=0;
@@ -128,7 +137,7 @@ std::array<std::array<int,10>,20> Gameboard::removeRows(std::vector<int> indices
     return board;
 }
 
-std::array<std::array<int,10>,20> Gameboard::compressingEmptyRows(std::vector<int> indices,std::array<std::array<int,10>,20> & board,long long score){
+std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> Gameboard::compressingEmptyRows(std::vector<int> indices,std::array<std::array<int,Gameboard::boardWidth>,Gameboard::boardHeight> & board,long long score){
         for(int i=0;i<indices.size();i++){
             int position = indices[i];
             while(position>=1){
@@ -144,7 +153,7 @@ std::array<std::array<int,10>,20> Gameboard::compressingEmptyRows(std::vector<in
         }
         return board;
 };
-
+//move
 long long Gameboard::calculateScore(std::vector<int> completedRows){
     long long score{0};
     long long rows=completedRows.size();
@@ -161,9 +170,7 @@ long long Gameboard::calculateScore(std::vector<int> completedRows){
         case 4:
             score+=400;
             break;
-        
         default:
-            score+=0;
             break;
     }
     return score;

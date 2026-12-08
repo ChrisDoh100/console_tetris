@@ -43,25 +43,20 @@ void Gameboard::printBoard(Gameboard::gameBoard_t& board,long long score){
         std::string row="";
         for(int j=0;j<board[0].size();j++){
             if((j==0 || j==11) && i<21){
-                row+="\xE2\x96\x88";
+                row+="\033[38;2;48;193;240m\xE2\x96\x88\033[0m";
             }
             else if(i==21){
-                row+="\xE2\x96\x80";
+                row+="\033[38;2;48;193;240m\xE2\x96\x88\033[0m";
             }else if(board[i][j].first==0){
-                row+=" ";
+                row+="\033[48;2;36;35;34m \033[0m";
             }else if(board[i][j].first==1){
-                if(board[i][j].second=='O'){
-                    row+="\033[31m#\033[0m";
-                }else{
-                    row+="#";
-                }
+                row+=getColour(board[i][j].second);
             }
         }
         std::cout<<row;
         std::cout<<"\n";
     }
     std::cout<<"\nCurrent Score: "<<score<<"\n";
-    std::cout<<"Y\033[31m#\033[0m\n";
     std::cout<<"\n\n";
 }
 //move

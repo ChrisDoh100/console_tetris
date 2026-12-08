@@ -2,6 +2,7 @@
 #pragma once
 #include <array>
 #include <algorithm>
+#include <string>
 
 
 
@@ -28,3 +29,5 @@ class piecesGenerator{
 };
 
 std::pair<std::array<Point,4>,char> getRotation(std::pair<std::array<Point,4>,char>& curpos,bool direct=false);
+
+std::string getColour(char piecetype);

@@ -1,6 +1,6 @@
 #include <array>
+#include "utils.h"
 #include "gameboard.h"
-#include "pieces.h"
 #include <iostream>
 #include <vector>
 #include <conio.h>
@@ -27,16 +27,6 @@ Gameboard::gameBoard_t Gameboard::removeMove(Gameboard::gameBoard_t &board, std:
     }
     return board;
 }
-bool Gameboard::checkBoard(Gameboard::gameBoard_t& board){
-    for(int i=1;i<board.size();i++){
-        for(int j=0;j<board[0].size()-1;j++){
-            if(board[i][j].first>1){
-                return false;
-            }
-        }
-    }
-    return true;
-}
 void Gameboard::printBoard(Gameboard::gameBoard_t& board,long long score){
     setWinCursor((short)0,(short)0);
     for(int i=0;i<board.size();i++){
@@ -61,7 +51,6 @@ void Gameboard::printBoard(Gameboard::gameBoard_t& board,long long score){
 }
 //move
 int Gameboard::playerMove(){
-    //need to add an escape sequence/character.
     int key = _getch();
     if(key==224 || key==0){
         switch(_getch()){
@@ -96,41 +85,6 @@ int Gameboard::playerMove(){
     return 5;
 };
 
-bool Gameboard::checkMove(Gameboard::gameBoard_t &board, std::array<Point, 4> move,std::array<Point,4>oldpos){
-    for(auto& c:move){
-        if((c.x>=21 || c.y>=(Gameboard::boardWidth-1) || c.x<0 || c.y<=0)){
-            return false;
-        }else if(board[c.x][c.y].first==1){
-            bool checker=false;
-            for(auto& k:oldpos){
-                if(k.x==c.x && k.y==c.y)checker=true;
-            }
-            if(!checker)return false;
-        }
-    }
-    return true;
-}
-
-bool Gameboard::checkGameEnd(Gameboard::gameBoard_t &board, std::array<Point, 4> position){
-
-    for(auto& c:position){
-        if(board[c.x][c.y].first==1)return true;
-    }
-    return false;
-}
-
-std::vector<int> Gameboard::checkCompleteRows(Gameboard::gameBoard_t &board){
-    std::vector<int> fullrows;
-    for(int i=0;i<board.size();i++){
-        bool complete=true;
-        for(int j=1;j<board[0].size()-1;j++){
-            if(board[i][j].first!=1)complete=false;
-        }
-        if(complete)fullrows.push_back(i);
-    }
-    return fullrows;
-};
-
 Gameboard::gameBoard_t Gameboard::removeRows(Gameboard::gameBoard_t &board,std::vector<int> indices){
     for(auto& c:indices){
         for(int i=0;i<board[c].size();i++){
@@ -140,7 +94,7 @@ Gameboard::gameBoard_t Gameboard::removeRows(Gameboard::gameBoard_t &board,std::
     return board;
 }
 
-Gameboard::gameBoard_t Gameboard::compressingEmptyRows(std::vector<int> indices,Gameboard::gameBoard_t &board,long long score){
+Gameboard::gameBoard_t Gameboard::compressEmptyRows(std::vector<int> indices,Gameboard::gameBoard_t &board,long long score){
         for(int i=0;i<indices.size();i++){
             int position = indices[i];
             while(position>=1){

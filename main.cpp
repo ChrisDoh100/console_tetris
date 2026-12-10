@@ -5,8 +5,9 @@
 int main() {
     
     bool runornorun=intro();
-    if(runornorun){
+    while(runornorun){
         rungame();
+        runornorun=intro();
     }
     return 0;
 }

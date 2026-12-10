@@ -3,8 +3,9 @@
 #include "intro.h"
 #include "utils.h"
 #include "gameboard.h"
+#include "checks.h"
 
-
+//NEEDS Refactoring.
 void rungame(){
     
     Gameboard gameboard;
@@ -15,9 +16,9 @@ void rungame(){
     system("cls");
 
     while(!exittrigger){
-        std::pair<std::array<Point,4>,char> currentpiecepos = generator.getRandomTetris();
+        std::pair<std::array<Point,4>,char> currentpiecepos = generator.getRandomPiece();
         gameboard.printBoard(board,0);
-        bool gamefinished = gameboard.checkGameEnd(board, currentpiecepos.first);
+        bool gamefinished = checkGameEnd(board, currentpiecepos.first);
         if(gamefinished){
             break;
         };
@@ -32,7 +33,7 @@ void rungame(){
                 break;
             }else if(usermove==5)continue;
             std::pair<std::array<Point,4>,char> potentialMove = getMove(currentpiecepos,usermove);
-            bool goodmove = gameboard.checkMove(board,potentialMove.first, currentpiecepos.first);
+            bool goodmove = checkMove(board,potentialMove.first, currentpiecepos.first);
             if(goodmove){
                 board = gameboard.removeMove(board,currentpiecepos.first);
                 board = gameboard.addMove(board, potentialMove);
@@ -44,14 +45,14 @@ void rungame(){
             }
             gameboard.printBoard(board,score);
         }
-        std::vector<int> completedrows = gameboard.checkCompleteRows(board);
+        std::vector<int> completedrows = checkCompleteRows(board);
         sort(completedrows.begin(),completedrows.end());
         //remove array blocks from board
         int additionalscore = gameboard.calculateScore(completedrows);
         score+=additionalscore;
         board = gameboard.removeRows(board,completedrows);
         gameboard.printBoard(board,score);
-        board = gameboard.compressingEmptyRows(completedrows,board,score);
+        board = gameboard.compressEmptyRows(completedrows,board,score);
 
     }
     

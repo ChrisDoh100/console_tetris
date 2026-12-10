@@ -1,7 +1,7 @@
 #pragma once
-#include "pieces.h"
 #include <array>
 #include <vector>
+#include "utils.h"
 
 class Gameboard{
 
@@ -17,22 +17,16 @@ class Gameboard{
 
         gameBoard_t removeMove(gameBoard_t& board,std::array<Point,4> piece);
 
-        bool checkBoard(gameBoard_t& board);
-
         void printBoard(gameBoard_t& board,long long score);
 
         int playerMove();
-
-        bool checkMove(gameBoard_t&board, std::array<Point,4> move,std::array<Point,4> oldpos);
-
-        bool checkGameEnd(gameBoard_t& board, std::array<Point,4> position);
-        
-        std::vector<int> checkCompleteRows(gameBoard_t &board);
+        //checks.h?
+        //std::vector<int> checkCompleteRows(gameBoard_t &board);
 
         gameBoard_t removeRows(gameBoard_t & board,std::vector<int> indices);
 
-        gameBoard_t compressingEmptyRows(std::vector<int> indices,gameBoard_t & board,long long score);
-
+        gameBoard_t compressEmptyRows(std::vector<int> indices,gameBoard_t & board,long long score);
+        //utils.h?
         long long calculateScore(std::vector<int> rows);
 
 };

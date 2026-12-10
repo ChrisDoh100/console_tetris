@@ -3,17 +3,7 @@
 #include <array>
 #include <algorithm>
 #include <string>
-
-
-
-struct Point{
-    int y;
-    int x;
-
-    bool operator==(const Point& other) const {
-        return x == other.x && y == other.y;
-    }
-};
+#include "utils.h"
 
 class piecesGenerator{
     private:
@@ -25,9 +15,5 @@ class piecesGenerator{
                                                         {{{{4,0},{3,0},{4,1},{5,1}}},'S'},
                                                         {{{{3,1},{4,1},{4,0},{5,0}}},'Z'}}};;
     public:
-        std::pair<std::array<Point,4>,char> getRandomTetris();
+        std::pair<std::array<Point,4>,char> getRandomPiece();
 };
-
-std::pair<std::array<Point,4>,char> getRotation(std::pair<std::array<Point,4>,char>& curpos,bool direct=false);
-
-std::string getColour(char piecetype);

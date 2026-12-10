@@ -1,1 +1,1 @@
-g++ -std=c++17 main.cpp pieces.cpp game.cpp gameboard.cpp intro.cpp utils.cpp Cursor.cpp -o tetris && chcp 65001 && tetris.exe
+g++ -std=c++17 *.cpp -o tetris && chcp 65001 && tetris.exe

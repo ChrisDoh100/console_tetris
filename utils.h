@@ -18,3 +18,9 @@ std::pair<std::array<Point,4>,char> getMove(std::pair<std::array<Point,4>,char> 
 std::pair<std::array<Point,4>,char> getRotation(std::pair<std::array<Point,4>,char>& curpos,bool direct=false);
 
 std::string getColour(char piecetype);
+
+int playerMove();
+
+long long calculateScore(const int& rows);
+
+std::pair<std::array<Point,4>,char> getRandomPiece();

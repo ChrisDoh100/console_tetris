@@ -13,20 +13,14 @@ class Gameboard{
 
         static gameBoard_t generateBoard();
 
-        gameBoard_t addMove(gameBoard_t& board,std::pair<std::array<Point,4>,char> piece);
+        gameBoard_t addMove(gameBoard_t& board,const std::pair<std::array<Point,4>,char>& piece);
 
-        gameBoard_t removeMove(gameBoard_t& board,std::array<Point,4> piece);
+        gameBoard_t removeMove(gameBoard_t& board,const std::array<Point,4>& piece);
 
-        void printBoard(gameBoard_t& board,long long score);
+        void printBoard(const gameBoard_t& board,const long long& score);
 
-        int playerMove();
-        //checks.h?
-        //std::vector<int> checkCompleteRows(gameBoard_t &board);
+        gameBoard_t removeRows(gameBoard_t & board,const std::vector<int>& indices);
 
-        gameBoard_t removeRows(gameBoard_t & board,std::vector<int> indices);
-
-        gameBoard_t compressEmptyRows(std::vector<int> indices,gameBoard_t & board,long long score);
-        //utils.h?
-        long long calculateScore(std::vector<int> rows);
+        gameBoard_t compressEmptyRows(const std::vector<int>& indices,gameBoard_t & board,const long long& score);
 
 };

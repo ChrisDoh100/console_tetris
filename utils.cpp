@@ -1,5 +1,8 @@
 #include <array>
 #include "utils.h"
+#include "pieces.h"
+#include <conio.h>
+#include <iostream>
 
 std::pair<std::array<Point,4>,char> getMove(std::pair<std::array<Point, 4>,char> curpos, int move){
 
@@ -90,3 +93,66 @@ std::string getColour(char piecetype){
     }
     return rowpiece;
 }
+int playerMove(){
+    int key = _getch();
+    if(key==224 || key==0){
+        switch(_getch()){
+            case 80: 
+                std::cout<<"Down"<<std::endl;
+                return 0;
+            case 75:
+                std::cout<<"Left"<<std::endl;
+                return -1;
+            case 77:
+                std::cout<<"Right"<<std::endl;
+                return 1;
+            default:
+                std::cout<<"Five"<<std::endl;
+                return 5;
+        }
+    }else{
+        switch(key){
+            case 27:
+            std::cout<<"Escape"<<std::endl;
+            return 2;
+            case 47:
+            std::cout<<"RotateRight"<<std::endl;
+            return 3;
+            case 46:
+            std::cout<<"RotateLeft"<<std::endl;
+            return 4;
+            default:
+                return 5;
+        }
+    };
+    return 5;
+};
+
+long long calculateScore(const int& rows){
+    long long score{0};
+    switch (rows){
+        case 1:
+            score+=40;
+            break;
+        case 2:
+            score+=100;
+            break;
+        case 3:
+            score+=300;
+            break;
+        case 4:
+            score+=400;
+            break;
+        default:
+            break;
+    }
+    return score;
+
+};
+
+std::pair<std::array<Point,4>,char> getRandomPiece(){
+            //random generation needs to change.
+            srand(time(NULL));
+            int number = rand()%7;
+            return piecesGenerator::tetrinomino[number];
+        }

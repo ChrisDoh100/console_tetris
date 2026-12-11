@@ -16,7 +16,7 @@ void rungame(){
     system("cls");
 
     while(!exittrigger){
-        std::pair<std::array<Point,4>,char> currentpiecepos = generator.getRandomPiece();
+        std::pair<std::array<Point,4>,char> currentpiecepos = getRandomPiece();
         gameboard.printBoard(board,0);
         bool gamefinished = checkGameEnd(board, currentpiecepos.first);
         if(gamefinished){
@@ -27,11 +27,11 @@ void rungame(){
         bool newpieceneeded=false;
         
         while(!newpieceneeded){
-            int usermove = gameboard.playerMove();
+            int usermove = playerMove();
             if(usermove==2){
                 exittrigger=true;
                 break;
-            }else if(usermove==5)continue;
+            };
             std::pair<std::array<Point,4>,char> potentialMove = getMove(currentpiecepos,usermove);
             bool goodmove = checkMove(board,potentialMove.first, currentpiecepos.first);
             if(goodmove){
@@ -39,7 +39,7 @@ void rungame(){
                 board = gameboard.addMove(board, potentialMove);
                 currentpiecepos=potentialMove;
             }else{
-                if(!goodmove && usermove==0){
+                if(usermove==0){
                     newpieceneeded=true;
                 }
             }
@@ -47,8 +47,7 @@ void rungame(){
         }
         std::vector<int> completedrows = checkCompleteRows(board);
         sort(completedrows.begin(),completedrows.end());
-        //remove array blocks from board
-        int additionalscore = gameboard.calculateScore(completedrows);
+        int additionalscore = calculateScore(completedrows.size());
         score+=additionalscore;
         board = gameboard.removeRows(board,completedrows);
         gameboard.printBoard(board,score);

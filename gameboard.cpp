@@ -64,6 +64,7 @@ Gameboard::gameBoard_t Gameboard::removeandcompressEmptyRows(const std::vector<i
                     if(board[position-1][j].first==1){
                         board[position][j].first=1;
                         board[position-1][j].first=0;
+                        board[position][j].second=board[position-1][j].second;
                     }
                 }
                 position--;

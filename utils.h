@@ -19,7 +19,7 @@ std::pair<std::array<Point,4>,char> getRotation(std::pair<std::array<Point,4>,ch
 
 std::string getColour(char piecetype);
 
-int playerMove();
+int playerMove(int level_time);
 
 long long calculateScore(const int& rows);
 

@@ -3,6 +3,9 @@
 #include "pieces.h"
 #include <conio.h>
 #include <iostream>
+#include <random>
+#include <chrono>
+#include <thread>
 
 std::pair<std::array<Point,4>,char> getMove(std::pair<std::array<Point, 4>,char> curpos, int move){
 
@@ -93,39 +96,51 @@ std::string getColour(char piecetype){
     }
     return rowpiece;
 }
-int playerMove(){
-    int key = _getch();
-    if(key==224 || key==0){
-        switch(_getch()){
-            case 80: 
-                std::cout<<"Down"<<std::endl;
-                return 0;
-            case 75:
-                std::cout<<"Left"<<std::endl;
-                return -1;
-            case 77:
-                std::cout<<"Right"<<std::endl;
-                return 1;
-            default:
-                std::cout<<"Five"<<std::endl;
-                return 5;
+int playerMove(int level_time){
+    auto start = std::chrono::steady_clock::now();
+    while(true){
+        if(_kbhit()){
+            int key = _getch();
+            if(key==224 || key==0){
+                switch(_getch()){
+                    case 80: 
+                        std::cout<<"Down"<<std::endl;
+                        return 0;
+                    case 75:
+                        std::cout<<"Left"<<std::endl;
+                        return -1;
+                    case 77:
+                        std::cout<<"Right"<<std::endl;
+                        return 1;
+                    default:
+                        std::cout<<"Five"<<std::endl;
+                        return 5;
+                }
+            }else{
+                switch(key){
+                    case 27:
+                    std::cout<<"Escape"<<std::endl;
+                    return 2;
+                    case 47:
+                    std::cout<<"RotateRight"<<std::endl;
+                    return 3;
+                    case 46:
+                    std::cout<<"RotateLeft"<<std::endl;
+                    return 4;
+                    default:
+                        return 5;
+                }
+            };
+            return 5;
         }
-    }else{
-        switch(key){
-            case 27:
-            std::cout<<"Escape"<<std::endl;
-            return 2;
-            case 47:
-            std::cout<<"RotateRight"<<std::endl;
-            return 3;
-            case 46:
-            std::cout<<"RotateLeft"<<std::endl;
-            return 4;
-            default:
-                return 5;
+        auto now = std::chrono::steady_clock::now();
+        auto elapsed_time = std::chrono::duration_cast<std::chrono::milliseconds>(now-start).count();
+        if(elapsed_time>=level_time){
+            return 0;
         }
-    };
-    return 5;
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+
+    }
 };
 
 long long calculateScore(const int& rows){
@@ -151,8 +166,11 @@ long long calculateScore(const int& rows){
 };
 
 std::pair<std::array<Point,4>,char> getRandomPiece(){
-            //random generation needs to change.
-            srand(time(NULL));
-            int number = rand()%7;
-            return piecesGenerator::tetrinomino[number];
+            //using mersenne tower to generate a uniform distribution of pieces.
+            //making engine static so it has static duration and doesn't need to be
+            //seeded everytime.
+            static std::mt19937 mt{std::random_device{}()};
+            std::uniform_int_distribution<> piece{0,6};
+
+            return piecesGenerator::tetrinomino[piece(mt)];
         }

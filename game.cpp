@@ -4,7 +4,6 @@
 #include "gameboard.h"
 #include "checks.h"
 
-//NEEDS Refactoring.
 void rungame(){
     Gameboard gameboard;
     auto board = Gameboard::generateBoard();
@@ -18,11 +17,11 @@ void rungame(){
         if(gamefinished){
             break;
         };
-        board = gameboard.addMove(board, currentpiecepos);
+        gameboard.addMove(board, currentpiecepos);
         gameboard.printBoard(board,score);
         bool newpieceneeded{false};
         while(!newpieceneeded){
-            int usermove = playerMove();
+            int usermove = playerMove(500);
             if(usermove==2){
                 exittrigger=true;
                 break;
@@ -30,8 +29,8 @@ void rungame(){
             std::pair<std::array<Point,4>,char> potentialMove = getMove(currentpiecepos,usermove);
             bool goodmove = checkMove(board,potentialMove.first, currentpiecepos.first);
             if(goodmove){
-                board = gameboard.removeMove(board,currentpiecepos.first);
-                board = gameboard.addMove(board, potentialMove);
+                gameboard.removeMove(board,currentpiecepos.first);
+                gameboard.addMove(board, potentialMove);
                 currentpiecepos=potentialMove;
             }else{
                 if(usermove==0){
@@ -42,7 +41,7 @@ void rungame(){
         }
         std::vector<int> completedrows = checkCompleteRows(board);
         score+=calculateScore(completedrows.size());
-        board = gameboard.removeandcompressEmptyRows(completedrows,board,score);
+        gameboard.removeandcompressEmptyRows(completedrows,board,score);
         gameboard.printBoard(board,score);
     }
     

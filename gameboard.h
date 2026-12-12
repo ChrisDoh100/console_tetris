@@ -19,8 +19,6 @@ class Gameboard{
 
         void printBoard(const gameBoard_t& board,const long long& score);
 
-        gameBoard_t removeRows(gameBoard_t & board,const std::vector<int>& indices);
-
-        gameBoard_t compressEmptyRows(const std::vector<int>& indices,gameBoard_t & board,const long long& score);
+        gameBoard_t removeandcompressEmptyRows(const std::vector<int>& indices,gameBoard_t & board,const long long& score);
 
 };

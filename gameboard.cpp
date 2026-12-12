@@ -49,17 +49,14 @@ void Gameboard::printBoard(const Gameboard::gameBoard_t& board,const long long& 
     std::cout<<"\nCurrent Score: "<<score<<"\n";
     std::cout<<"\n\n";
 }
-
-Gameboard::gameBoard_t Gameboard::removeRows(Gameboard::gameBoard_t &board,const std::vector<int>& indices){
-    for(auto& c:indices){
-        for(int i=0;i<board[c].size();i++){
-            board[c][i].first=0;
-        }
-    }
-    return board;
-}
-
-Gameboard::gameBoard_t Gameboard::compressEmptyRows(const std::vector<int>& indices,Gameboard::gameBoard_t &board,const long long& score){
+Gameboard::gameBoard_t Gameboard::removeandcompressEmptyRows(const std::vector<int>& indices,Gameboard::gameBoard_t &board,const long long& score){
+        //removes designated rows.
+        for(auto& c:indices){
+            for(int i=0;i<board[c].size();i++){
+                board[c][i].first=0;
+            }
+        };
+        //compresses removed rows
         for(int i=0;i<indices.size();i++){
             int position = indices[i];
             while(position>=1){
@@ -71,7 +68,6 @@ Gameboard::gameBoard_t Gameboard::compressEmptyRows(const std::vector<int>& indi
                 }
                 position--;
             }
-            printBoard(board,score);
         }
         return board;
 };

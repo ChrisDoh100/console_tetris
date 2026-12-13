@@ -1,11 +1,10 @@
 #include <array>
 #include "utils.h"
 #include "pieces.h"
+#include <cmath>
 #include <conio.h>
-#include <iostream>
 #include <random>
 #include <chrono>
-#include <thread>
 
 std::pair<std::array<Point,4>,char> getMove(std::pair<std::array<Point, 4>,char> curpos, int move){
 
@@ -37,6 +36,7 @@ std::pair<std::array<Point,4>,char> getMove(std::pair<std::array<Point, 4>,char>
 };
 
 std::pair<std::array<Point,4>,char> getRotation(std::pair<std::array<Point, 4>,char>& curpos, bool direction){
+    //no point rotating a sqaure.
     if(curpos.second=='O'){
         return curpos;
     }
@@ -96,67 +96,63 @@ std::string getColour(char piecetype){
     }
     return rowpiece;
 }
-int playerMove(int level_time){
-    auto start = std::chrono::steady_clock::now();
+int playerMove(Clock::time_point& gravity_time,std::chrono::milliseconds level_time){
     while(true){
         if(_kbhit()){
             int key = _getch();
             if(key==224 || key==0){
                 switch(_getch()){
                     case 80: 
-                        std::cout<<"Down"<<std::endl;
-                        return 0;
+                    return 0;
+
                     case 75:
-                        std::cout<<"Left"<<std::endl;
-                        return -1;
+                    return -1;
+
                     case 77:
-                        std::cout<<"Right"<<std::endl;
-                        return 1;
+                    return 1;
+
                     default:
-                        std::cout<<"Five"<<std::endl;
-                        return 5;
+                    return 5;
                 }
             }else{
                 switch(key){
                     case 27:
-                    std::cout<<"Escape"<<std::endl;
                     return 2;
+
                     case 47:
-                    std::cout<<"RotateRight"<<std::endl;
                     return 3;
+
                     case 46:
-                    std::cout<<"RotateLeft"<<std::endl;
                     return 4;
+
                     default:
                         return 5;
                 }
             };
             return 5;
         }
-        auto now = std::chrono::steady_clock::now();
-        auto elapsed_time = std::chrono::duration_cast<std::chrono::milliseconds>(now-start).count();
-        if(elapsed_time>=level_time){
+        //checks while waiting for input if time has been surpassed,if it has returns the drop command.
+        if(Clock().now()>=gravity_time){
+            gravity_time+=level_time;
             return 0;
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-
     }
 };
 
-long long calculateScore(const int& rows){
+long long calculateScore(const int rows,const int level){
     long long score{0};
     switch (rows){
         case 1:
-            score+=40;
+            score+=40*level;
             break;
         case 2:
-            score+=100;
+            score+=100*level;
             break;
         case 3:
-            score+=300;
+            score+=300*level;
             break;
         case 4:
-            score+=400;
+            score+=400*level;
             break;
         default:
             break;
@@ -171,6 +167,17 @@ std::pair<std::array<Point,4>,char> getRandomPiece(){
             //seeded everytime.
             static std::mt19937 mt{std::random_device{}()};
             std::uniform_int_distribution<> piece{0,6};
-
             return piecesGenerator::tetrinomino[piece(mt)];
         }
+
+long long getLevelTime(int level){
+    //modern tetris drop time formula.
+    //casting to doubles to prevent overflow.
+    double base = .8-((level-1)*.007);
+    double exp = level-1;
+    double time_seconds = std::pow(base,exp);
+    return static_cast<long long>(time_seconds*1000);
+}
+
+
+

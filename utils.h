@@ -1,8 +1,11 @@
 #pragma once
 #include <array>
+#include <chrono>
 #include <string>
 
 
+
+using Clock = std::chrono::steady_clock;
 struct Point{
     int y;
     int x;
@@ -19,8 +22,10 @@ std::pair<std::array<Point,4>,char> getRotation(std::pair<std::array<Point,4>,ch
 
 std::string getColour(char piecetype);
 
-int playerMove(int level_time);
+int playerMove(Clock::time_point& gravity_time,std::chrono::milliseconds level_time);
 
-long long calculateScore(const int& rows);
+long long calculateScore(const int rows,const int level);
 
 std::pair<std::array<Point,4>,char> getRandomPiece();
+
+long long getLevelTime(int level);

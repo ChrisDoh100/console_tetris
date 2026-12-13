@@ -9,7 +9,7 @@ bool checkMove(Gameboard::gameBoard_t& board, std::array<Point,4> move,std::arra
 bool checkGameEnd(Gameboard::gameBoard_t& board, std::array<Point,4> position);
 
 
-std::vector<int> checkCompleteRows(Gameboard::gameBoard_t &board);
+std::vector<int> checkCompleteRows(Gameboard::gameBoard_t &board,long long& linescleared);
 
 
 bool checkBoard(Gameboard::gameBoard_t& board);

@@ -24,7 +24,7 @@ bool checkGameEnd(Gameboard::gameBoard_t &board, std::array<Point, 4> position){
     return false;
 }
 
-std::vector<int> checkCompleteRows(Gameboard::gameBoard_t &board){
+std::vector<int> checkCompleteRows(Gameboard::gameBoard_t &board,long long& linescleared){
     std::vector<int> fullrows;
     for(int i=0;i<board.size();i++){
         bool complete=true;
@@ -33,5 +33,6 @@ std::vector<int> checkCompleteRows(Gameboard::gameBoard_t &board){
         }
         if(complete)fullrows.push_back(i);
     }
+    linescleared+=fullrows.size();
     return fullrows;
 };

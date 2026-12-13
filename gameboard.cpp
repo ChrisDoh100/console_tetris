@@ -2,6 +2,7 @@
 #include "utils.h"
 #include "gameboard.h"
 #include <iostream>
+#include <queue>
 #include <vector>
 #include <conio.h>
 #include "Cursor.h"
@@ -27,10 +28,24 @@ Gameboard::gameBoard_t Gameboard::removeMove(Gameboard::gameBoard_t &board, cons
     }
     return board;
 }
-void Gameboard::printBoard(const Gameboard::gameBoard_t& board,const long long& score){
-    setWinCursor((short)0,(short)0);
+void Gameboard::printBoard(const Gameboard::gameBoard_t& board,const long long& score,const int& level,long long leveltime,std::queue<std::pair<std::array<Point,4>,char>> pieces){
+    setWinCursor((short)5,(short)3);
+    std::cout<<"GAME CONTROLS: "<<"\n";
+    setWinCursor((short)7,(short)5);
+    std::cout<<"\u2193 Down"<<"\n";
+    setWinCursor((short)7,(short)7);
+    std::cout<<"\u2190 Left"<<"\n";
+    setWinCursor((short)7,(short)9);
+    std::cout<<"\u2192 Right"<<"\n";
+    setWinCursor((short)7,(short)11);
+    std::cout<<"/ Rotate Right"<<"\n";
+    setWinCursor((short)7,(short)13);
+    std::cout<<". Rotate Left"<<"\n";
+    setWinCursor((short)7,(short)15);
+    std::cout<<"Esc Ends The Game"<<"\n";
     for(int i=0;i<board.size();i++){
         std::string row="";
+        setWinCursor(27, i);
         for(int j=0;j<board[0].size();j++){
             if((j==0 || j==11) && i<21){
                 row+="\033[38;2;48;193;240m\xE2\x96\x88\033[0m";
@@ -46,8 +61,38 @@ void Gameboard::printBoard(const Gameboard::gameBoard_t& board,const long long& 
         std::cout<<row;
         std::cout<<"\n";
     }
-    std::cout<<"\nCurrent Score: "<<score<<"\n";
+    setWinCursor(18, 23);
+    std::cout<<"Current Level: "<<level<<" Current Score: "<<score<<"\n";
     std::cout<<"\n\n";
+    setWinCursor(50, 3);
+    std::cout<<"FUTURE BLOCKS: "<<"\n";
+    long long k=5;
+    setWinCursor(55, k);
+    while(!pieces.empty()){
+        auto nextpiece = pieces.front();
+        pieces.pop();
+        char colour = nextpiece.second;
+        std::array<std::array<bool,7>,2> miniboard={};
+        for(auto& f:nextpiece.first){
+            miniboard[f.x][f.y-3]=true;
+        }
+        for(int i=0;i<2;i++){
+            std::string row = "";
+            setWinCursor(55, k);
+            for(int j=0;j<6;j++){
+                if(miniboard[i][j]==1){
+                    row+=getColour(colour);
+                }else{
+                    row+=" ";
+                }
+            }
+            std::cout<<row<<"\n";
+            k++;
+        }
+        k++;
+    };
+
+
 }
 Gameboard::gameBoard_t Gameboard::removeandcompressEmptyRows(const std::vector<int>& indices,Gameboard::gameBoard_t &board,const long long& score){
         //removes designated rows.

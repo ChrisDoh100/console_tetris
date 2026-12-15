@@ -4,6 +4,12 @@
 #include <vector>
 #include "utils.h"
 
+
+
+void printGameControls();
+
+void printFutureBlocks(std::queue<std::pair<std::array<Point,4>,char>> pieces);
+
 class Gameboard{
 
     public:
@@ -14,12 +20,12 @@ class Gameboard{
 
         static gameBoard_t generateBoard();
 
-        gameBoard_t addMove(gameBoard_t& board,const std::pair<std::array<Point,4>,char>& piece);
+        void addMove(gameBoard_t& board,const std::pair<std::array<Point,4>,char>& piece);
 
-        gameBoard_t removeMove(gameBoard_t& board,const std::array<Point,4>& piece);
+        void removeMove(gameBoard_t& board,const std::array<Point,4>& piece);
 
-        void printBoard(const gameBoard_t& board,const long long& score,const int& level,long long level_time,std::queue<std::pair<std::array<Point,4>,char>>pieces);
+        void printBoard(const gameBoard_t& board,const long long score,const int level,long long level_time,std::queue<std::pair<std::array<Point,4>,char>> pieces);
 
-        gameBoard_t removeandcompressEmptyRows(const std::vector<int>& indices,gameBoard_t & board,const long long& score);
+        void removeandcompressEmptyRows(const std::vector<int>& indices,gameBoard_t& board,const long long score);
 
 };

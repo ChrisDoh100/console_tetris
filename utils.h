@@ -29,3 +29,5 @@ long long calculateScore(const int rows,const int level);
 std::pair<std::array<Point,4>,char> getRandomPiece();
 
 long long getLevelTime(int level);
+
+std::string getFuturePieceColour(char piecetype);

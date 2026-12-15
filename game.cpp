@@ -33,6 +33,7 @@ void rungame(){
         }
         bool gamefinished = checkGameEnd(board, currentpiece.first);
         if(gamefinished){
+            //ask for another game.
             break;
         };
         gameboard.addMove(board, currentpiece);

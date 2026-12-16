@@ -3,8 +3,6 @@
 #include <chrono>
 #include <string>
 
-
-
 using Clock = std::chrono::steady_clock;
 struct Point{
     int y;

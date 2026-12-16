@@ -6,7 +6,7 @@
 #include <array>
 #include <chrono>
 #include <queue>
-
+//needs refactoring, create functions to abstract certain parts.
 
 void rungame(){
     Gameboard gameboard;

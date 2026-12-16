@@ -1,14 +1,28 @@
 #include "gameboard.h"
+#include "display.h"
+#include <iostream>
 
+bool checkplayer(){
+    //checks if the player wants to play again.
+    char play;
+    std::pair<int,int> screenSize = getScreenSize();
+    std::string userQuestion ="Would you like to player another game?[Y/N]"; 
+    setWinCursor((screenSize.first/2)-userQuestion.size()/2, screenSize.second/2);
+    std::cout<<userQuestion<<"\n";
+    std::cin>>play;
+    if(play=='Y')return true;
+    return false;
 
+}
 bool checkMove(Gameboard::gameBoard_t &board, std::array<Point, 4> move,std::array<Point,4>oldpos){
-    for(auto& c:move){
-        if((c.x>=21 || c.y>=(Gameboard::boardWidth-1) || c.x<0 || c.y<=0)){
+    //checks if a usermove violates any boundaries/points that are already occupied.
+    for(auto& point:move){
+        if((point.x>=(Gameboard::boardHeight-1) || point.y>=(Gameboard::boardWidth-1) || point.x<0 || point.y<=0)){
             return false;
-        }else if(board[c.x][c.y].first==1){
+        }else if(board[point.x][point.y].first==1){
             bool checker=false;
-            for(auto& k:oldpos){
-                if(k.x==c.x && k.y==c.y)checker=true;
+            for(auto& oldpoint:oldpos){
+                if(oldpoint.x==point.x && oldpoint.y==point.y)checker=true;
             }
             if(!checker)return false;
         }
@@ -17,21 +31,21 @@ bool checkMove(Gameboard::gameBoard_t &board, std::array<Point, 4> move,std::arr
 }
 
 bool checkGameEnd(Gameboard::gameBoard_t &board, std::array<Point, 4> position){
-
-    for(auto& c:position){
-        if(board[c.x][c.y].first==1)return true;
+    //checks if the starting position is occupied->game ends if true.
+    for(auto& point:position){
+        if(board[point.x][point.y].first==1)return true;
     }
     return false;
 }
 
 std::vector<int> checkCompleteRows(Gameboard::gameBoard_t &board,long long& linescleared){
     std::vector<int> fullrows;
-    for(int i=0;i<board.size();i++){
+    for(int row=0;row<board.size();row++){
         bool complete=true;
-        for(int j=1;j<board[0].size()-1;j++){
-            if(board[i][j].first!=1)complete=false;
+        for(int square=1;square<board[0].size()-1;square++){
+            if(board[row][square].first!=1)complete=false;
         }
-        if(complete)fullrows.push_back(i);
+        if(complete)fullrows.push_back(row);
     }
     linescleared+=fullrows.size();
     return fullrows;

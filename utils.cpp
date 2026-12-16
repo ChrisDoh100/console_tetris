@@ -6,62 +6,62 @@
 #include <random>
 #include <chrono>
 
-std::pair<std::array<Point,4>,char> getMove(std::pair<std::array<Point, 4>,char> curpos, int move){
+std::pair<std::array<Point,4>,char> getMove(std::pair<std::array<Point, 4>,char> currentPosition, int move){
 
     switch(move){
         case 0:
-            for(auto& c:curpos.first){
-                c.x+=1;
+            for(auto& point:currentPosition.first){
+                point.x+=1;
             }
-            return curpos;
+            return currentPosition;
         case 1:
-            for(auto& c:curpos.first){
-                c.y+=1;
+            for(auto& point:currentPosition.first){
+                point.y+=1;
             }
-            return curpos;
+            return currentPosition;
         case -1:
-            for(auto& c: curpos.first){
-                c.y-=1;
+            for(auto& point: currentPosition.first){
+                point.y-=1;
             }
-            return curpos;
+            return currentPosition;
         case 3:
         //90 rotation.
-            curpos = getRotation(curpos,true);
-            return curpos;
+            currentPosition = getRotation(currentPosition,true);
+            return currentPosition;
         case 4:
         //-90 rotation.
-            curpos = getRotation(curpos,false);
+            currentPosition = getRotation(currentPosition,false);
     }
-    return curpos;
+    return currentPosition;
 };
 
-std::pair<std::array<Point,4>,char> getRotation(std::pair<std::array<Point, 4>,char>& curpos, bool direction){
+std::pair<std::array<Point,4>,char> getRotation(std::pair<std::array<Point, 4>,char>& currentPosition, bool direction){
     //no point rotating a sqaure.
-    if(curpos.second=='O'){
-        return curpos;
+    if(currentPosition.second=='O'){
+        return currentPosition;
     }
-    int pivotx = curpos.first[0].x;
-    int pivoty = curpos.first[0].y;
+    int pivotx = currentPosition.first[0].x;
+    int pivoty = currentPosition.first[0].y;
     if(direction){
         //subtract to position pivot at 0,0;
         //change x position sign, then flip positions. For 90 degree rotation.
         //add back pivots.
-        for(Point& pos:curpos.first){
-            int dx = pos.x-pivotx;
-            int dy = pos.y-pivoty;
-            pos.x = pivotx-dy;
-            pos.y = pivoty+dx; 
+        for(Point& point:currentPosition.first){
+            int dx = point.x-pivotx;
+            int dy = point.y-pivoty;
+            point.x = pivotx-dy;
+            point.y = pivoty+dx; 
         }
     }else{
         //Same as a above but -90 degree rotation.
-        for(Point& pos:curpos.first){
-            int dx = pos.x-pivotx;
-            int dy = pos.y-pivoty;
-            pos.y = pivoty -dx;
-            pos.x = pivotx +dy;
+        for(Point& point:currentPosition.first){
+            int dx = point.x-pivotx;
+            int dy = point.y-pivoty;
+            point.y = pivoty -dx;
+            point.x = pivotx +dy;
         }
     }
-    return curpos;
+    return currentPosition;
 };
 
 std::string getColour(char piecetype){
@@ -73,39 +73,49 @@ std::string getColour(char piecetype){
         case 'I':
         rowpiece+="\033[48;2;36;35;34;38;2;48;193;240m#\033[0m";
         return rowpiece;
+
         case 'O':
         rowpiece+="\033[48;2;36;35;34;38;2;230;212;21m#\033[0m";
         return rowpiece;
+
         case 'T':
         rowpiece+="\033[48;2;36;35;34;38;2;237;7;187m#\033[0m";
         return rowpiece;
+
         case 'J':
         rowpiece+="\033[48;2;36;35;34;38;2;0;0;255m#\033[0m";
         return rowpiece;
+
         case 'L':
         rowpiece+="\033[48;2;36;35;34;38;2;255;128;0m#\033[0m";
         return rowpiece;
+
         case 'S':
         rowpiece+="\033[48;2;36;35;34;38;2;255;0;0m#\033[0m";
         return rowpiece;
+
         case 'Z':
         rowpiece+="\033[48;2;36;35;34;38;2;0;255;0m#\033[0m";
         return rowpiece;
+
         case 'W':
         rowpiece+="\033[38;2;48;193;240m\xE2\x96\x88\033[0m";
         return rowpiece;
+
         case 'F':
         rowpiece+="\033[38;2;48;193;240m\xE2\x96\x88\033[0m";
         return rowpiece;
+
         case 'N':
         rowpiece+="\033[48;2;36;35;34m \033[0m";
         return rowpiece;
+
         default:
             return rowpiece;
     }
     return rowpiece;
 }
-int playerMove(Clock::time_point& gravity_time,std::chrono::milliseconds level_time){
+int playerMove(Clock::time_point& gravity_time,const std::chrono::milliseconds level_time){
     while(true){
         if(_kbhit()){
             int key = _getch();
@@ -149,24 +159,24 @@ int playerMove(Clock::time_point& gravity_time,std::chrono::milliseconds level_t
 };
 
 long long calculateScore(const int rows,const int level){
-    long long score{0};
+    long long tempScore{0};
     switch (rows){
         case 1:
-            score+=40*level;
+            tempScore+=40*level;
             break;
         case 2:
-            score+=100*level;
+            tempScore+=100*level;
             break;
         case 3:
-            score+=300*level;
+            tempScore+=300*level;
             break;
         case 4:
-            score+=400*level;
+            tempScore+=400*level;
             break;
         default:
             break;
     }
-    return score;
+    return tempScore;
 
 };
 
@@ -196,24 +206,31 @@ std::string getFuturePieceColour(char piecetype){
         case 'I':
         rowpiece+="\033[38;2;48;193;240m#\033[0m";
         return rowpiece;
+
         case 'O':
         rowpiece+="\033[38;2;230;212;21m#\033[0m";
         return rowpiece;
+
         case 'T':
         rowpiece+="\033[38;2;237;7;187m#\033[0m";
         return rowpiece;
+
         case 'J':
         rowpiece+="\033[38;2;0;0;255m#\033[0m";
         return rowpiece;
+
         case 'L':
         rowpiece+="\033[38;2;255;128;0m#\033[0m";
         return rowpiece;
+
         case 'S':
         rowpiece+="\033[38;2;255;0;0m#\033[0m";
         return rowpiece;
+
         case 'Z':
         rowpiece+="\033[38;2;0;255;0m#\033[0m";
         return rowpiece;
+        
         default:
             return rowpiece;
     }

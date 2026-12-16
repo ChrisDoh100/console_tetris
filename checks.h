@@ -13,3 +13,5 @@ std::vector<int> checkCompleteRows(Gameboard::gameBoard_t &board,long long& line
 
 
 bool checkBoard(Gameboard::gameBoard_t& board);
+
+bool checkplayer();

@@ -5,7 +5,7 @@
 #include "utils.h"
 
 
-
+//move addmove/removeMove/printboard/removeandcompress outside of gameboard class tbh.
 void printGameControls();
 
 void printFutureBlocks(std::queue<std::pair<std::array<Point,4>,char>> pieces);

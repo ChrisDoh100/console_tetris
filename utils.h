@@ -3,20 +3,22 @@
 #include <chrono>
 #include <string>
 
-using Clock = std::chrono::steady_clock;
 struct Point{
     int y;
     int x;
-
-    bool operator==(const Point& other) const {
-        return x == other.x && y == other.y;
-    }
 };
+
+struct GameProgress{
+    long long score{0};
+    int level{1};
+    int linesCleared{0};
+};
+
+using Clock = std::chrono::steady_clock;
 
 std::pair<std::array<Point,4>,char> getMove(std::pair<std::array<Point,4>,char> curpos,int move);
 
-
-std::pair<std::array<Point,4>,char> getRotation(std::pair<std::array<Point,4>,char>& curpos,bool direct=false);
+void getRotation(std::pair<std::array<Point,4>,char>& curpos,bool direct=false);
 
 std::string getColour(char piecetype);
 

@@ -1,70 +1,97 @@
 #include "game.h"
-#include "pieces.h"
 #include "utils.h"
 #include "gameboard.h"
 #include "checks.h"
+#include "print.h"
+#include "moves.h"
 #include <array>
 #include <chrono>
 #include <queue>
+
 //needs refactoring, create functions to abstract certain parts.
 
 void rungame(){
     Gameboard gameboard;
+
     auto board = Gameboard::generateBoard();
-    piecesGenerator generator;
-    bool exittrigger{false};
-    long long score{0};
-    int level{1};
-    long long linescleared{0};
-    std::queue<std::pair<std::array<Point,4>,char>> pieces;
-    while(pieces.size()<4){
-        pieces.push(getRandomPiece());
+
+    GameProgress user{.score=0,.level=1,.linesCleared=0};
+
+    bool exitTrigger{false};
+
+    //Generate future pieces queue.
+    std::queue<std::pair<std::array<Point,4>,char>> futurePieces;
+
+    while(futurePieces.size()<4){
+        futurePieces.push(getRandomPiece());
     }
     system("cls");
-    while(!exittrigger){
+    //Begin game.
+    while(!exitTrigger){
+        //Move to next piece.
         //how long a move is allowed to take before gravity drops it.
-        std::chrono::milliseconds movetime{getLevelTime(level)};
+        std::chrono::milliseconds movetime{getLevelTime(user.level)};
+
         //how long from current to when gravity drop will happen.
         auto gravity_drop = Clock::now()+movetime;
-        auto currentpiece = pieces.front();
-        pieces.pop();
-        while(pieces.size()<4){
-            pieces.push(getRandomPiece());
+
+        auto currentPiece = futurePieces.front();
+
+        futurePieces.pop();
+
+        while(futurePieces.size()<4){
+            futurePieces.push(getRandomPiece());
         }
-        bool gamefinished = checkGameEnd(board, currentpiece.first);
+
+        bool gamefinished = checkGameEnd(board, currentPiece);
+
         if(gamefinished){
             //ask for another game.
             break;
         };
-        gameboard.addMove(board, currentpiece);
-        gameboard.printBoard(board,score,level,getLevelTime(level),pieces);
-        bool newpieceneeded{false};
-        while(!newpieceneeded){
-            int usermove = playerMove(gravity_drop,movetime);
-            if(usermove==2){
-                exittrigger=true;
+
+        addMove(board, currentPiece);
+
+        printBoard(board,user,futurePieces);
+
+        bool newPieceNeeded{false};
+
+        while(!newPieceNeeded){
+            //implement player move.
+            int userMove = playerMove(gravity_drop,movetime);
+
+            if(userMove==2){
+                exitTrigger=true;
                 break;
             };
-            std::pair<std::array<Point,4>,char> potentialMove = getMove(currentpiece,usermove);
-            bool goodmove = checkMove(board,potentialMove.first, currentpiece.first);
-            if(goodmove){
-                gameboard.removeMove(board,currentpiece.first);
-                gameboard.addMove(board, potentialMove);
-                currentpiece=potentialMove;
+
+            std::pair<std::array<Point,4>,char> potentialMove = getMove(currentPiece,userMove);
+
+            bool goodMove = checkMove(board,potentialMove, currentPiece);
+
+            if(goodMove){
+                removeMove(board,currentPiece);
+                addMove(board, potentialMove);
+                currentPiece=potentialMove;
             }else{
-                if(usermove==0){
-                    newpieceneeded=true;
+                if(userMove==0){
+                    newPieceNeeded=true;
                 }
             }
-            gameboard.printBoard(board,score,level,getLevelTime(level),pieces);
+            printBoard(board,user,futurePieces);
         }
-        std::vector<int> completedrows = checkCompleteRows(board,linescleared);
-        score+=calculateScore(completedrows.size(),level);
-        gameboard.removeandcompressEmptyRows(completedrows,board,score);
-        gameboard.printBoard(board,score,level,getLevelTime(level),pieces);
-        if(linescleared>=5){
-            ++level;
-            linescleared=0;
+        //check board state and update it.
+        std::vector<int> completedRows = checkCompleteRows(board,user.linesCleared);
+        
+        user.score+=calculateScore(completedRows.size(),user.level);
+        
+        compressEmptyRows(completedRows,board);
+        
+        printBoard(board,user,futurePieces);
+        
+        if(user.linesCleared>=10){
+            ++user.level;
+            user.linesCleared=0;
         }
     }
     

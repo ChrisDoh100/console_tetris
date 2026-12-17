@@ -3,13 +3,13 @@
 #include "gameboard.h"
 
 
-bool checkMove(Gameboard::gameBoard_t& board, std::array<Point,4> move,std::array<Point,4> oldpos);
+bool checkMove(Gameboard::gameBoard_t& board, std::pair<std::array<Point,4>,char>& move,std::pair<std::array<Point,4>,char>& oldpos);
 
 
-bool checkGameEnd(Gameboard::gameBoard_t& board, std::array<Point,4> position);
+bool checkGameEnd(Gameboard::gameBoard_t& board, std::pair<std::array<Point,4>,char>& position);
 
 
-std::vector<int> checkCompleteRows(Gameboard::gameBoard_t &board,long long& linescleared);
+std::vector<int> checkCompleteRows(Gameboard::gameBoard_t &board,int& linescleared);
 
 
 bool checkBoard(Gameboard::gameBoard_t& board);

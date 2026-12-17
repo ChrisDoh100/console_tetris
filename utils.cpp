@@ -26,19 +26,20 @@ std::pair<std::array<Point,4>,char> getMove(std::pair<std::array<Point, 4>,char>
             return currentPosition;
         case 3:
         //90 rotation.
-            currentPosition = getRotation(currentPosition,true);
+            getRotation(currentPosition,true);
             return currentPosition;
         case 4:
         //-90 rotation.
-            currentPosition = getRotation(currentPosition,false);
+            getRotation(currentPosition,false);
+            return currentPosition;
     }
     return currentPosition;
 };
 
-std::pair<std::array<Point,4>,char> getRotation(std::pair<std::array<Point, 4>,char>& currentPosition, bool direction){
+void getRotation(std::pair<std::array<Point, 4>,char>& currentPosition, bool direction){
     //no point rotating a sqaure.
     if(currentPosition.second=='O'){
-        return currentPosition;
+        return;
     }
     int pivotx = currentPosition.first[0].x;
     int pivoty = currentPosition.first[0].y;
@@ -61,59 +62,48 @@ std::pair<std::array<Point,4>,char> getRotation(std::pair<std::array<Point, 4>,c
             point.x = pivotx +dy;
         }
     }
-    return currentPosition;
+    return;
 };
 
 std::string getColour(char piecetype){
-    std::string rowpiece="";
     //using rgb values to indicate background colour "48;2;36;35;34".
     //using rgb values to indicate piece colours "38;2;R;G;Bm", 
     //then resetting ("\033[0m") after displaying piece in choosen colour.
     switch(piecetype){
         case 'I':
-        rowpiece+="\033[48;2;36;35;34;38;2;48;193;240m#\033[0m";
-        return rowpiece;
-
+        return"\033[48;2;36;35;34;38;2;48;193;240m#\033[0m";
+        
         case 'O':
-        rowpiece+="\033[48;2;36;35;34;38;2;230;212;21m#\033[0m";
-        return rowpiece;
-
+        return "\033[48;2;36;35;34;38;2;230;212;21m#\033[0m";
+        
         case 'T':
-        rowpiece+="\033[48;2;36;35;34;38;2;237;7;187m#\033[0m";
-        return rowpiece;
-
+        return"\033[48;2;36;35;34;38;2;237;7;187m#\033[0m";
+        
         case 'J':
-        rowpiece+="\033[48;2;36;35;34;38;2;0;0;255m#\033[0m";
-        return rowpiece;
-
+        return "\033[48;2;36;35;34;38;2;0;0;255m#\033[0m";
+        
         case 'L':
-        rowpiece+="\033[48;2;36;35;34;38;2;255;128;0m#\033[0m";
-        return rowpiece;
-
+        return "\033[48;2;36;35;34;38;2;255;128;0m#\033[0m";
+        
         case 'S':
-        rowpiece+="\033[48;2;36;35;34;38;2;255;0;0m#\033[0m";
-        return rowpiece;
-
+        return "\033[48;2;36;35;34;38;2;255;0;0m#\033[0m";
+        
         case 'Z':
-        rowpiece+="\033[48;2;36;35;34;38;2;0;255;0m#\033[0m";
-        return rowpiece;
-
+        return "\033[48;2;36;35;34;38;2;0;255;0m#\033[0m";
+        
         case 'W':
-        rowpiece+="\033[38;2;48;193;240m\xE2\x96\x88\033[0m";
-        return rowpiece;
-
+        return "\033[38;2;48;193;240m\xE2\x96\x88\033[0m";
+        
         case 'F':
-        rowpiece+="\033[38;2;48;193;240m\xE2\x96\x88\033[0m";
-        return rowpiece;
-
+        return "\033[38;2;48;193;240m\xE2\x96\x88\033[0m";
+        
         case 'N':
-        rowpiece+="\033[48;2;36;35;34m \033[0m";
-        return rowpiece;
+        return "\033[48;2;36;35;34m \033[0m";
 
         default:
-            return rowpiece;
+            return "";
     }
-    return rowpiece;
+    return "";
 }
 int playerMove(Clock::time_point& gravity_time,const std::chrono::milliseconds level_time){
     while(true){
@@ -204,37 +194,30 @@ std::string getFuturePieceColour(char piecetype){
     //then resetting ("\033[0m") after displaying piece in choosen colour.
     switch(piecetype){
         case 'I':
-        rowpiece+="\033[38;2;48;193;240m#\033[0m";
-        return rowpiece;
-
+        return "\033[38;2;48;193;240m#\033[0m";
+        
         case 'O':
-        rowpiece+="\033[38;2;230;212;21m#\033[0m";
-        return rowpiece;
-
+        return "\033[38;2;230;212;21m#\033[0m";
+        
         case 'T':
-        rowpiece+="\033[38;2;237;7;187m#\033[0m";
-        return rowpiece;
-
+        return "\033[38;2;237;7;187m#\033[0m";
+        
         case 'J':
-        rowpiece+="\033[38;2;0;0;255m#\033[0m";
-        return rowpiece;
-
+        return "\033[38;2;0;0;255m#\033[0m";
+        
         case 'L':
-        rowpiece+="\033[38;2;255;128;0m#\033[0m";
-        return rowpiece;
-
+        return "\033[38;2;255;128;0m#\033[0m";
+        
         case 'S':
-        rowpiece+="\033[38;2;255;0;0m#\033[0m";
-        return rowpiece;
-
+        return "\033[38;2;255;0;0m#\033[0m";
+        
         case 'Z':
-        rowpiece+="\033[38;2;0;255;0m#\033[0m";
-        return rowpiece;
+        return "\033[38;2;0;255;0m#\033[0m";
         
         default:
-            return rowpiece;
+            return "";
     }
-    return rowpiece;
+    return "";
 }
 
 
